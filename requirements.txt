@@ -1,0 +1,7 @@
+# Deck Generator dependencies (scanner runs 100% static on GitHub Pages — no backend!)
+requests>=2.31.0
+python-dotenv>=1.0.1
+musicbrainzngs>=0.7.1
+reportlab>=4.1.0
+qrcode[pil]>=7.4.2
+Pillow>=10.2.0

@@ -1,0 +1,25 @@
+# Environment & secrets
+.env
+.spotify_token.json
+scanner_app/.spotify_token.json
+deck_generator/.spotify_token.json
+
+# Generated outputs
+songs.json
+deck_generator/songs.json
+frogster_deck.pdf
+deck_generator/frogster_deck.pdf
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

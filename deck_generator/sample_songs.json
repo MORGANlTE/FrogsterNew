@@ -1,0 +1,98 @@
+[
+  {
+    "uri": "spotify:track:4uLU6hMCjMI75M1A2tKUQC",
+    "title": "Never Gonna Give You Up",
+    "artist": "Rick Astley",
+    "year": 1987,
+    "spotify_year": 1987,
+    "year_source": "spotify"
+  },
+  {
+    "uri": "spotify:track:7tFiyTwD0nx5a1eklYtX2J",
+    "title": "Bohemian Rhapsody",
+    "artist": "Queen",
+    "year": 1975,
+    "spotify_year": 2011,
+    "year_source": "musicbrainz"
+  },
+  {
+    "uri": "spotify:track:2WfaOiMkCvy7F5fcp2zZ8L",
+    "title": "Take On Me",
+    "artist": "a-ha",
+    "year": 1985,
+    "spotify_year": 1985,
+    "year_source": "spotify"
+  },
+  {
+    "uri": "spotify:track:0VjIjW4GlUZAMYd2vXMi3b",
+    "title": "Blinding Lights",
+    "artist": "The Weeknd",
+    "year": 2019,
+    "spotify_year": 2020,
+    "year_source": "musicbrainz"
+  },
+  {
+    "uri": "spotify:track:3cfOd4CMv2snFaKAnMdnvK",
+    "title": "All Star",
+    "artist": "Smash Mouth",
+    "year": 1999,
+    "spotify_year": 1999,
+    "year_source": "spotify"
+  },
+  {
+    "uri": "spotify:track:5ChkMS8OtdzJeqyybCc9R5",
+    "title": "Billie Jean",
+    "artist": "Michael Jackson",
+    "year": 1982,
+    "spotify_year": 1982,
+    "year_source": "spotify"
+  },
+  {
+    "uri": "spotify:track:60nZcImufyMA1MKQY3dcCH",
+    "title": "Happy",
+    "artist": "Pharrell Williams",
+    "year": 2013,
+    "spotify_year": 2014,
+    "year_source": "musicbrainz"
+  },
+  {
+    "uri": "spotify:track:32OlwWuMpZ6b0aN2RZOeMS",
+    "title": "Uptown Funk (feat. Bruno Mars)",
+    "artist": "Mark Ronson, Bruno Mars",
+    "year": 2014,
+    "spotify_year": 2015,
+    "year_source": "musicbrainz"
+  },
+  {
+    "uri": "spotify:track:1BxfuPKGuaTgP7aM0Bbdwr",
+    "title": "Cruel Summer",
+    "artist": "Taylor Swift",
+    "year": 2019,
+    "spotify_year": 2019,
+    "year_source": "spotify"
+  },
+  {
+    "uri": "spotify:track:4pbJqGIASGPr0ZpGpnWkDn",
+    "title": "We Will Rock You",
+    "artist": "Queen",
+    "year": 1977,
+    "spotify_year": 2011,
+    "year_source": "musicbrainz"
+  },
+  {
+    "uri": "spotify:track:0ofHAoxe9vBkTCp2UQIavz",
+    "title": "Dreams",
+    "artist": "Fleetwood Mac",
+    "year": 1977,
+    "spotify_year": 2004,
+    "year_source": "musicbrainz"
+  },
+  {
+    "uri": "spotify:track:2374M0fQpWi3dLnB54qaLX",
+    "title": "Africa",
+    "artist": "TOTO",
+    "year": 1982,
+    "spotify_year": 1982,
+    "year_source": "spotify"
+  }
+]

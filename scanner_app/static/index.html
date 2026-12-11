@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f14" />
+  <title>Frogster Scanner</title>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --surface: #141b24;
+      --surface-2: #1c2633;
+      --border: #283546;
+      --text: #f0f6fc;
+      --muted: #8b9bb0;
+      --accent: #3ddc84;
+      --accent-dark: #1f9d58;
+      --accent-glow: rgba(61, 220, 132, 0.22);
+      --warn: #f59e0b;
+      --danger: #f87171;
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at top, #13211b 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 16px 16px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      box-shadow: 0 6px 18px var(--accent-glow);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: 0.1em;
+      font-weight: 800;
+    }
+
+    .brand small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+    }
+
+    /* Bingo Mode Toggle Pill */
+    .bingo-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .bingo-toggle[aria-pressed="true"] {
+      background: rgba(61, 220, 132, 0.16);
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 16px var(--accent-glow);
+    }
+
+    .toggle-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--muted);
+      transition: background 0.18s ease;
+    }
+
+    .bingo-toggle[aria-pressed="true"] .toggle-dot {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Alert Banner */
+    .alert {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 16px;
+      padding: 14px 16px;
+      color: #fde68a;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .alert.error {
+      background: rgba(248, 113, 113, 0.12);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+    }
+
+    .alert-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    /* Auth View */
+    .auth-box {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 28px 20px;
+    }
+
+    .auth-box h2 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .auth-box p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .input-group {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .input-group label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .input-group input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: 16px;
+      padding: 16px 18px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #062111;
+      box-shadow: 0 8px 24px var(--accent-glow);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .btn-small {
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      border-radius: 12px;
+    }
+
+    /* Scanner View */
+    .scanner-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .viewfinder-shell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #06090d;
+      border: 2px solid var(--border);
+    }
+
+    #qr-reader {
+      width: 100%;
+      height: 100%;
+    }
+
+    #qr-reader video {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+    }
+
+    /* Hide default html5-qrcode chrome */
+    #qr-reader__dashboard,
+    #qr-reader__status_span {
+      display: none !important;
+    }
+
+    .reticle {
+      pointer-events: none;
+      position: absolute;
+      inset: 18%;
+      border: 2px solid rgba(61, 220, 132, 0.75);
+      border-radius: 16px;
+      box-shadow: 0 0 0 9999px rgba(6, 9, 13, 0.35);
+    }
+
+    .scanner-hint {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 0;
+    }
+
+    /* Now Playing (Spoiler-Free) View */
+    .player-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 18px;
+      padding: 26px 20px;
+    }
+
+    .eq-ring {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(61, 220, 132, 0.2), rgba(61, 220, 132, 0.04));
+      border: 2px solid rgba(61, 220, 132, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 0 36px var(--accent-glow);
+    }
+
+    .eq-bar {
+      width: 7px;
+      height: 22px;
+      border-radius: 99px;
+      background: var(--accent);
+      animation: bounce 0.9s ease-in-out infinite;
+    }
+
+    .eq-bar:nth-child(2) { animation-delay: 0.15s; height: 38px; }
+    .eq-bar:nth-child(3) { animation-delay: 0.3s; height: 48px; }
+    .eq-bar:nth-child(4) { animation-delay: 0.45s; height: 32px; }
+    .eq-bar:nth-child(5) { animation-delay: 0.6s; height: 20px; }
+
+    .paused .eq-bar {
+      animation: none;
+      height: 12px;
+      opacity: 0.45;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+
+    .status-heading {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .status-sub {
+      margin: -10px 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    /* Bingo 30s Timer */
+    .bingo-timer {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bingo-timer.urgent {
+      border-color: var(--danger);
+      background: rgba(248, 113, 113, 0.1);
+    }
+
+    .timer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .timer-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .timer-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+
+    .bingo-timer.urgent .timer-value {
+      color: var(--danger);
+    }
+
+    .timer-bar-bg {
+      width: 100%;
+      height: 8px;
+      border-radius: 99px;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent);
+      transition: width 0.2s linear, background 0.2s ease;
+    }
+
+    .bingo-timer.urgent .timer-bar-fill {
+      background: var(--danger);
+    }
+
+    /* Controls Grid */
+    .controls-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 12px;
+    }
+
+    .controls-row .btn {
+      padding: 18px 14px;
+      font-size: 1.08rem;
+    }
+
+    .scan-next-btn {
+      width: 100%;
+      padding: 18px;
+      font-size: 1.1rem;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.78rem;
+      padding: 4px 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🐸</div>
+        <div>
+          <h1>FROGSTER</h1>
+          <small id="mode-badge">Spoiler-Free Scanner</small>
+        </div>
+      </div>
+
+      <button id="bingo-toggle" class="bingo-toggle" aria-pressed="false" type="button">
+        <span class="toggle-dot"></span>
+        <span>Bingo 30s</span>
+      </button>
+    </header>
+
+    <!-- Global Alert Banner (e.g. NO_ACTIVE_DEVICE) -->
+    <div id="alert-box" class="alert hidden" role="alert">
+      <div id="alert-title" class="alert-title">Heads up</div>
+      <div id="alert-msg"></div>
+      <div>
+        <button id="retry-btn" class="btn btn-primary btn-small hidden" type="button">
+          Retry Last Card
+        </button>
+      </div>
+    </div>
+
+    <!-- Auth View -->
+    <section id="auth-view" class="card auth-box hidden">
+      <h2>Connect Spotify</h2>
+      <p>
+        Sign in with the host's Spotify Premium account to play scanned cards on your speaker
+        without revealing song titles, artists, or album art.
+      </p>
+
+      <!-- Shown only when hosted statically (e.g. GitHub Pages PKCE mode) -->
+      <div id="pkce-client-wrap" class="input-group hidden">
+        <label for="pkce-client-id">Spotify Client ID (saved on this phone)</label>
+        <input
+          id="pkce-client-id"
+          type="text"
+          placeholder="Paste your Spotify App Client ID"
+          autocomplete="off"
+        />
+      </div>
+
+      <button id="connect-btn" class="btn btn-primary" type="button">
+        Connect Spotify
+      </button>
+    </section>
+
+    <!-- Scanner View -->
+    <section id="scanner-view" class="card scanner-wrap hidden">
+      <div class="viewfinder-shell">
+        <div id="qr-reader"></div>
+        <div class="reticle"></div>
+      </div>
+      <p class="scanner-hint" id="scanner-hint">
+        Point your camera at a Frogster card's QR code
+      </p>
+      <button id="camera-retry-btn" class="btn btn-secondary btn-small hidden" type="button">
+        Enable Camera
+      </button>
+    </section>
+
+    <!-- Spoiler-Free Now Playing View -->
+    <section id="player-view" class="card player-card hidden">
+      <div id="eq-ring" class="eq-ring" aria-hidden="true">
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+      </div>
+
+      <h2 id="player-status" class="status-heading">Now Playing...</h2>
+      <p id="player-sub" class="status-sub">Zero spoilers — flip the card to reveal!</p>
+
+      <!-- Bingo 30s Countdown -->
+      <div id="bingo-timer" class="bingo-timer hidden">
+        <div class="timer-row">
+          <span class="timer-label" id="timer-label">Bingo Countdown</span>
+          <span class="timer-value" id="timer-value">30s</span>
+        </div>
+        <div class="timer-bar-bg">
+          <div id="timer-bar-fill" class="timer-bar-fill"></div>
+        </div>
+        <button id="timer-reset-btn" class="btn btn-secondary btn-small" type="button">
+          Restart 30s Timer
+        </button>
+      </div>
+
+      <!-- Tactile Playback Controls -->
+      <div class="controls-row">
+        <button id="play-pause-btn" class="btn btn-primary" type="button">
+          ⏸ Pause
+        </button>
+        <button id="skip-btn" class="btn btn-secondary" type="button">
+          +15s ⏩
+        </button>
+      </div>
+
+      <button id="scan-next-btn" class="btn btn-secondary scan-next-btn" type="button">
+        📷 Scan Next Card
+      </button>
+    </section>
+
+    <footer>
+      <span id="footer-mode">Ready</span>
+      <button id="logout-btn" class="btn btn-ghost hidden" type="button">Disconnect</button>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      // Optional: If deploying static HTML to GitHub Pages (no FastAPI backend),
+      // you may paste your public Spotify Client ID here so you never have to type it.
+      const DEFAULT_PKCE_CLIENT_ID = "";
+
+      const BINGO_SECONDS = 30;
+      const PKCE_SCOPES = "user-read-playback-state user-modify-playback-state";
+
+      // DOM elements
+      const authView = document.getElementById("auth-view");
+      const scannerView = document.getElementById("scanner-view");
+      const playerView = document.getElementById("player-view");
+      const alertBox = document.getElementById("alert-box");
+      const alertTitle = document.getElementById("alert-title");
+      const alertMsg = document.getElementById("alert-msg");
+      const retryBtn = document.getElementById("retry-btn");
+      const connectBtn = document.getElementById("connect-btn");
+      const pkceClientWrap = document.getElementById("pkce-client-wrap");
+      const pkceClientInput = document.getElementById("pkce-client-id");
+      const cameraRetryBtn = document.getElementById("camera-retry-btn");
+      const scannerHint = document.getElementById("scanner-hint");
+      const eqRing = document.getElementById("eq-ring");
+      const playerStatus = document.getElementById("player-status");
+      const playerSub = document.getElementById("player-sub");
+      const playPauseBtn = document.getElementById("play-pause-btn");
+      const skipBtn = document.getElementById("skip-btn");
+      const scanNextBtn = document.getElementById("scan-next-btn");
+      const bingoToggle = document.getElementById("bingo-toggle");
+      const bingoTimerEl = document.getElementById("bingo-timer");
+      const timerLabelEl = document.getElementById("timer-label");
+      const timerValueEl = document.getElementById("timer-value");
+      const timerBarFill = document.getElementById("timer-bar-fill");
+      const timerResetBtn = document.getElementById("timer-reset-btn");
+      const logoutBtn = document.getElementById("logout-btn");
+      const footerMode = document.getElementById("footer-mode");
+      const modeBadge = document.getElementById("mode-badge");
+
+      // App state
+      let appMode = "backend"; // "backend" (FastAPI) or "pkce" (Static / GitHub Pages)
+      let isPlaying = false;
+      let lastScannedUri = null;
+      let qrScanner = null;
+      let scannerRunning = false;
+      let scanLocked = false;
+
+      // Bingo timer state
+      let bingoMode = localStorage.getItem("frogster_bingo_mode") === "1";
+      let timerRemaining = BINGO_SECONDS;
+      let timerInterval = null;
+      let audioCtx = null;
+
+      // ---------------------------------------------------------------------
+      // Web Audio API Chime (Bingo Timer — Zero External Assets)
+      // ---------------------------------------------------------------------
+
+      function ensureAudioCtx() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function playTone(freq, durationSec, startOffset = 0, gainVal = 0.22, type = "sine") {
+        ensureAudioCtx();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime + startOffset;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + durationSec + 0.03);
+      }
+
+      function playTickSound() {
+        playTone(660, 0.08, 0, 0.12, "triangle");
+      }
+
+      function playBingoChime() {
+        // Pleasant bright 3-note chime (C6 -> E6 -> G6)
+        playTone(1046.5, 0.35, 0.0, 0.25, "sine");
+        playTone(1318.5, 0.35, 0.14, 0.25, "sine");
+        playTone(1568.0, 0.65, 0.28, 0.28, "sine");
+      }
+
+      function updateBingoToggleUI() {
+        bingoToggle.setAttribute("aria-pressed", bingoMode ? "true" : "false");
+        if (bingoMode && !playerView.classList.contains("hidden")) {
+          bingoTimerEl.classList.remove("hidden");
+        } else {
+          bingoTimerEl.classList.add("hidden");
+          stopBingoTimer();
+        }
+      }
+
+      function renderTimerUI() {
+        timerValueEl.textContent = `${timerRemaining}s`;
+        const pct = Math.max(0, (timerRemaining / BINGO_SECONDS) * 100);
+        timerBarFill.style.width = `${pct}%`;
+        if (timerRemaining <= 5) {
+          bingoTimerEl.classList.add("urgent");
+        } else {
+          bingoTimerEl.classList.remove("urgent");
+        }
+        timerLabelEl.textContent = timerRemaining === 0 ? "Time's Up! Lock In!" : "Bingo Countdown";
+      }
+
+      function stopBingoTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function startBingoTimer(reset = true) {
+        stopBingoTimer();
+        if (!bingoMode) return;
+        if (reset) timerRemaining = BINGO_SECONDS;
+        bingoTimerEl.classList.remove("hidden");
+        renderTimerUI();
+        timerInterval = setInterval(() => {
+          if (!isPlaying) return;
+          timerRemaining = Math.max(0, timerRemaining - 1);
+          renderTimerUI();
+          if (timerRemaining > 0 && timerRemaining <= 3) {
+            playTickSound();
+          } else if (timerRemaining === 0) {
+            stopBingoTimer();
+            playBingoChime();
+          }
+        }, 1000);
+      }
+
+      // ---------------------------------------------------------------------
+      // Alerts & View Switching
+      // ---------------------------------------------------------------------
+
+      function showAlert(title, message, { isError = false, showRetry = false } = {}) {
+        alertTitle.textContent = title;
+        alertMsg.textContent = message;
+        alertBox.classList.toggle("error", isError);
+        retryBtn.classList.toggle("hidden", !showRetry || !lastScannedUri);
+        alertBox.classList.remove("hidden");
+      }
+
+      function hideAlert() {
+        alertBox.classList.add("hidden");
+      }
+
+      function showView(name) {
+        authView.classList.toggle("hidden", name !== "auth");
+        scannerView.classList.toggle("hidden", name !== "scanner");
+        playerView.classList.toggle("hidden", name !== "player");
+        logoutBtn.classList.toggle("hidden", name === "auth");
+
+        if (name === "scanner") {
+          stopBingoTimer();
+          startCamera();
+        } else {
+          stopCamera();
+        }
+      }
+
+      function setPlayingUI(playing) {
+        isPlaying = playing;
+        eqRing.classList.toggle("paused", !playing);
+        playerStatus.textContent = playing ? "Now Playing..." : "Paused";
+        playPauseBtn.textContent = playing ? "⏸ Pause" : "▶ Play";
+      }
+
+      // ---------------------------------------------------------------------
+      // Spotify PKCE Helpers (Static / GitHub Pages Mode)
+      // ---------------------------------------------------------------------
+
+      function base64UrlEncode(bytes) {
+        return btoa(String.fromCharCode(...new Uint8Array(bytes)))
+          .replace(/\+/g, "-")
+          .replace(/\//g, "_")
+          .replace(/=+$/, "");
+      }
+
+      async function sha256(plain) {
+        const data = new TextEncoder().encode(plain);
+        return crypto.subtle.digest("SHA-256", data);
+      }
+
+      function randomString(len = 64) {
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
+        const arr = new Uint8Array(len);
+        crypto.getRandomValues(arr);
+        return Array.from(arr, (b) => chars[b % chars.length]).join("");
+      }
+
+      function getPkceRedirectUri() {
+        return window.location.origin + window.location.pathname;
+      }
+
+      function getPkceClientId() {
+        return (
+          pkceClientInput.value.trim() ||
+          localStorage.getItem("frogster_pkce_client_id") ||
+          DEFAULT_PKCE_CLIENT_ID
+        ).trim();
+      }
+
+      function getStoredPkceToken() {
+        try {
+          return JSON.parse(localStorage.getItem("frogster_pkce_token") || "null");
+        } catch {
+          return null;
+        }
+      }
+
+      function savePkceToken(tok) {
+        localStorage.setItem("frogster_pkce_token", JSON.stringify(tok));
+      }
+
+      async function startPkceLogin() {
+        const clientId = getPkceClientId();
+        if (!clientId) {
+          showAlert("Client ID Needed", "Paste your Spotify App Client ID above to sign in.", { isError: true });
+          return;
+        }
+        localStorage.setItem("frogster_pkce_client_id", clientId);
+        const verifier = randomString(64);
+        const challenge = base64UrlEncode(await sha256(verifier));
+        localStorage.setItem("frogster_pkce_verifier", verifier);
+
+        const params = new URLSearchParams({
+          client_id: clientId,
+          response_type: "code",
+          redirect_uri: getPkceRedirectUri(),
+          scope: PKCE_SCOPES,
+          code_challenge_method: "S256",
+          code_challenge: challenge,
+        });
+        window.location.href = `https://accounts.spotify.com/authorize?${params.toString()}`;
+      }
+
+      async function handlePkceCallbackIfPresent() {
+        const params = new URLSearchParams(window.location.search);
+        const code = params.get("code");
+        const err = params.get("error");
+        if (err) {
+          showAlert("Spotify Login Cancelled", err, { isError: true });
+          window.history.replaceState({}, "", window.location.pathname);
+          return false;
+        }
+        if (!code) return false;
+
+        const verifier = localStorage.getItem("frogster_pkce_verifier");
+        const clientId = getPkceClientId();
+        if (!verifier || !clientId) return false;
+
+        const resp = await fetch("https://accounts.spotify.com/api/token", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            client_id: clientId,
+            grant_type: "authorization_code",
+            code,
+            redirect_uri: getPkceRedirectUri(),
+            code_verifier: verifier,
+          }),
+        });
+        window.history.replaceState({}, "", window.location.pathname);
+        if (!resp.ok) {
+          showAlert("Login Failed", "Could not complete Spotify PKCE login. Check your Redirect URI.", { isError: true });
+          return false;
+        }
+        const data = await resp.json();
+        savePkceToken({
+          access_token: data.access_token,
+          refresh_token: data.refresh_token,
+          expires_at: Date.now() + (data.expires_in - 60) * 1000,
+        });
+        return true;
+      }
+
+      async function getValidPkceAccessToken() {
+        const tok = getStoredPkceToken();
+        if (!tok || !tok.access_token) throw { code: "NOT_AUTHENTICATED", message: "Please connect Spotify." };
+        if (tok.expires_at > Date.now()) return tok.access_token;
+
+        const clientId = getPkceClientId();
+        if (!tok.refresh_token || !clientId) {
+          throw { code: "TOKEN_EXPIRED", message: "Spotify session expired. Please reconnect." };
+        }
+
+        const resp = await fetch("https://accounts.spotify.com/api/token", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            client_id: clientId,
+            grant_type: "refresh_token",
+            refresh_token: tok.refresh_token,
+          }),
+        });
+        if (!resp.ok) throw { code: "REFRESH_FAILED", message: "Session expired. Please reconnect." };
+        const data = await resp.json();
+        const updated = {
+          access_token: data.access_token,
+          refresh_token: data.refresh_token || tok.refresh_token,
+          expires_at: Date.now() + (data.expires_in - 60) * 1000,
+        };
+        savePkceToken(updated);
+        return updated.access_token;
+      }
+
+      async function pkceSpotifyFetch(path, options = {}) {
+        const token = await getValidPkceAccessToken();
+        const resp = await fetch(`https://api.spotify.com/v1${path}`, {
+          ...options,
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+            ...(options.headers || {}),
+          },
+        });
+        if (resp.status === 200 || resp.status === 202 || resp.status === 204) {
+          return resp;
+        }
+        let reason = "";
+        let msg = "";
+        try {
+          const j = await resp.json();
+          reason = j.error?.reason || "";
+          msg = j.error?.message || "";
+        } catch {}
+        if (resp.status === 404 || reason === "NO_ACTIVE_DEVICE") {
+          throw {
+            code: "NO_ACTIVE_DEVICE",
+            message:
+              "No active Spotify device found. Open Spotify on your phone, speaker, or TV and tap Play then Pause once to wake it up.",
+          };
+        }
+        if (resp.status === 401) {
+          throw { code: "UNAUTHORIZED", message: "Spotify session expired. Please reconnect." };
+        }
+        throw { code: reason || "SPOTIFY_ERROR", message: msg || "Spotify request failed." };
+      }
+
+      // ---------------------------------------------------------------------
+      // Unified Playback Actions (Backend or PKCE — Always Spoiler-Free)
+      // ---------------------------------------------------------------------
+
+      async function backendPost(endpoint, body = null) {
+        const resp = await fetch(endpoint, {
+          method: "POST",
+          headers: body ? { "Content-Type": "application/json" } : {},
+          body: body ? JSON.stringify(body) : undefined,
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          const err = data.detail || data;
+          throw {
+            code: err.code || "ERROR",
+            message: err.message || "Playback request failed.",
+          };
+        }
+        return data;
+      }
+
+      async function playUri(uri) {
+        hideAlert();
+        lastScannedUri = uri;
+        try {
+          if (appMode === "backend") {
+            await backendPost("/api/play", { uri, position_ms: 30000 });
+          } else {
+            await pkceSpotifyFetch("/me/player/play", {
+              method: "PUT",
+              body: JSON.stringify({ uris: [uri], position_ms: 30000 }),
+            });
+          }
+          showView("player");
+          setPlayingUI(true);
+          if (bingoMode) startBingoTimer(true);
+        } catch (err) {
+          if (err.code === "NOT_AUTHENTICATED" || err.code === "UNAUTHORIZED" || err.code === "TOKEN_EXPIRED") {
+            showView("auth");
+            showAlert("Reconnect Spotify", err.message, { isError: true });
+          } else if (err.code === "NO_ACTIVE_DEVICE") {
+            showAlert("Wake Up Spotify First", err.message, { isError: false, showRetry: true });
+          } else {
+            showAlert("Playback Error", err.message || "Could not play track.", { isError: true, showRetry: true });
+          }
+        }
+      }
+
+      async function togglePlayPause() {
+        ensureAudioCtx();
+        hideAlert();
+        playPauseBtn.disabled = true;
+        try {
+          if (isPlaying) {
+            if (appMode === "backend") await backendPost("/api/pause");
+            else await pkceSpotifyFetch("/me/player/pause", { method: "PUT" });
+            setPlayingUI(false);
+          } else {
+            if (appMode === "backend") await backendPost("/api/resume");
+            else await pkceSpotifyFetch("/me/player/play", { method: "PUT" });
+            setPlayingUI(true);
+          }
+        } catch (err) {
+          showAlert("Playback Error", err.message || "Could not update playback.", { isError: true });
+        } finally {
+          playPauseBtn.disabled = false;
+        }
+      }
+
+      async function skipForward15s() {
+        ensureAudioCtx();
+        hideAlert();
+        skipBtn.disabled = true;
+        try {
+          if (appMode === "backend") {
+            await backendPost("/api/skip-forward");
+          } else {
+            const stateResp = await pkceSpotifyFetch("/me/player", { method: "GET" });
+            if (stateResp.status === 204) {
+              throw { code: "NO_ACTIVE_DEVICE", message: "No active Spotify playback found." };
+            }
+            const state = await stateResp.json();
+            const currentMs = Number(state.progress_ms || 0);
+            const durationMs = Number(state.item?.duration_ms || 0);
+            const targetMs = durationMs > 0
+              ? Math.min(currentMs + 15000, Math.max(0, durationMs - 1000))
+              : currentMs + 15000;
+            await pkceSpotifyFetch(`/me/player/seek?position_ms=${targetMs}`, { method: "PUT" });
+          }
+          playerSub.textContent = "Jumped +15 seconds!";
+          setTimeout(() => {
+            playerSub.textContent = "Zero spoilers — flip the card to reveal!";
+          }, 1600);
+        } catch (err) {
+          showAlert("Skip Failed", err.message || "Could not seek forward.", { isError: true });
+        } finally {
+          skipBtn.disabled = false;
+        }
+      }
+
+      // ---------------------------------------------------------------------
+      // Camera QR Scanner (html5-qrcode)
+      // ---------------------------------------------------------------------
+
+      async function startCamera() {
+        if (scannerRunning) return;
+        scanLocked = false;
+        cameraRetryBtn.classList.add("hidden");
+        scannerHint.textContent = "Point your camera at a Frogster card's QR code";
+
+        try {
+          if (!qrScanner) {
+            qrScanner = new Html5Qrcode("qr-reader");
+          }
+          await qrScanner.start(
+            { facingMode: "environment" },
+            { fps: 12, qrbox: { width: 220, height: 220 } },
+            onQrDecoded,
+            () => {}
+          );
+          scannerRunning = true;
+        } catch (err) {
+          scannerRunning = false;
+          scannerHint.textContent =
+            "Camera access is required (HTTPS only on mobile). Grant permission and tap Enable Camera.";
+          cameraRetryBtn.classList.remove("hidden");
+        }
+      }
+
+      async function stopCamera() {
+        if (!qrScanner || !scannerRunning) return;
+        try {
+          await qrScanner.stop();
+        } catch {}
+        scannerRunning = false;
+      }
+
+      async function onQrDecoded(decodedText) {
+        if (scanLocked) return;
+        const uri = (decodedText || "").trim();
+        if (!uri.startsWith("spotify:track:")) {
+          scannerHint.textContent = "Not a Frogster card QR code — try another card.";
+          return;
+        }
+        scanLocked = true;
+        ensureAudioCtx();
+        if (navigator.vibrate) navigator.vibrate(60);
+        await stopCamera();
+        await playUri(uri);
+      }
+
+      // ---------------------------------------------------------------------
+      // Event Listeners
+      // ---------------------------------------------------------------------
+
+      bingoToggle.addEventListener("click", () => {
+        ensureAudioCtx();
+        bingoMode = !bingoMode;
+        localStorage.setItem("frogster_bingo_mode", bingoMode ? "1" : "0");
+        updateBingoToggleUI();
+        if (bingoMode && !playerView.classList.contains("hidden")) {
+          startBingoTimer(true);
+        }
+      });
+
+      connectBtn.addEventListener("click", () => {
+        ensureAudioCtx();
+        if (appMode === "backend") {
+          window.location.href = "/login";
+        } else {
+          startPkceLogin();
+        }
+      });
+
+      retryBtn.addEventListener("click", () => {
+        ensureAudioCtx();
+        if (lastScannedUri) playUri(lastScannedUri);
+      });
+
+      cameraRetryBtn.addEventListener("click", () => {
+        ensureAudioCtx();
+        startCamera();
+      });
+
+      playPauseBtn.addEventListener("click", togglePlayPause);
+      skipBtn.addEventListener("click", skipForward15s);
+
+      timerResetBtn.addEventListener("click", () => {
+        ensureAudioCtx();
+        startBingoTimer(true);
+      });
+
+      scanNextBtn.addEventListener("click", () => {
+        ensureAudioCtx();
+        hideAlert();
+        showView("scanner");
+      });
+
+      logoutBtn.addEventListener("click", async () => {
+        stopBingoTimer();
+        await stopCamera();
+        if (appMode === "backend") {
+          await fetch("/api/logout", { method: "POST" }).catch(() => {});
+        } else {
+          localStorage.removeItem("frogster_pkce_token");
+        }
+        showView("auth");
+      });
+
+      // ---------------------------------------------------------------------
+      // Bootstrap: Auto-Detect FastAPI Backend vs Static (GitHub Pages PKCE)
+      // ---------------------------------------------------------------------
+
+      async function init() {
+        updateBingoToggleUI();
+
+        // Check for backend auth error query param
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("auth_error")) {
+          showAlert("Spotify Login Error", params.get("auth_error"), { isError: true });
+          window.history.replaceState({}, "", window.location.pathname);
+        }
+
+        // Probe FastAPI backend
+        try {
+          const resp = await fetch("/api/status", { cache: "no-store" });
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data && data.mode === "backend") {
+              appMode = "backend";
+              modeBadge.textContent = "Spoiler-Free Scanner";
+              footerMode.textContent = "Connected via Frogster API";
+              showView(data.authenticated ? "scanner" : "auth");
+              return;
+            }
+          }
+        } catch {
+          // Fall through to static PKCE mode
+        }
+
+        // Static / GitHub Pages PKCE Mode (No Backend Required!)
+        appMode = "pkce";
+        modeBadge.textContent = "Serverless PKCE Mode";
+        footerMode.textContent = "Static Mode (No Backend)";
+        pkceClientWrap.classList.remove("hidden");
+        const savedClientId = localStorage.getItem("frogster_pkce_client_id") || DEFAULT_PKCE_CLIENT_ID;
+        if (savedClientId) pkceClientInput.value = savedClientId;
+
+        await handlePkceCallbackIfPresent();
+        const tok = getStoredPkceToken();
+        showView(tok && tok.access_token ? "scanner" : "auth");
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

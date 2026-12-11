@@ -1,0 +1,1 @@
+"""Frogster deck generator package."""
