@@ -161,25 +161,74 @@
       font-size: 0.95rem;
     }
 
-    /* Auth View */
+    /* Auth / Welcome Homepage View */
     .auth-box {
       text-align: center;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      padding: 26px 20px;
+      align-items: center;
+      gap: 16px;
+      padding: 32px 22px 26px;
+    }
+
+    .hero-frog {
+      width: 78px;
+      height: 78px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      display: grid;
+      place-items: center;
+      font-size: 42px;
+      box-shadow: 0 12px 32px var(--accent-glow);
     }
 
     .auth-box h2 {
-      margin: 0;
-      font-size: 1.35rem;
+      margin: 2px 0 -4px;
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
     }
 
     .auth-box p {
       margin: 0;
       color: var(--muted);
-      font-size: 0.92rem;
+      font-size: 0.94rem;
       line-height: 1.5;
+      max-width: 310px;
+    }
+
+    .feature-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 2px 0 4px;
+    }
+
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+    }
+
+    .connect-btn-full {
+      width: 100%;
+      padding: 18px;
+      font-size: 1.08rem;
+    }
+
+    .setup-panel {
+      width: 100%;
+      margin-top: 4px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
     .input-group {
@@ -510,35 +559,44 @@
       </div>
     </div>
 
-    <!-- Auth View (Spotify PKCE — Zero Backend) -->
+    <!-- Clean Welcome Homepage -->
     <section id="auth-view" class="card auth-box hidden">
-      <h2>Connect Spotify</h2>
+      <div class="hero-frog" aria-hidden="true">🐸</div>
+      <h2>Ready to Play?</h2>
       <p>
-        Sign in with the host's Spotify Premium account to play scanned cards on your speaker
-        without revealing song titles, artists, or album art.
+        Scan any Frogster card to play the track on your speaker — completely spoiler-free.
       </p>
 
-      <div id="pkce-client-wrap" class="input-group">
-        <label for="pkce-client-id">Spotify Client ID (saved on this phone)</label>
-        <input
-          id="pkce-client-id"
-          type="text"
-          placeholder="Paste your Spotify App Client ID"
-          autocomplete="off"
-        />
+      <div class="feature-pills" aria-hidden="true">
+        <span class="pill">🎵 Skips to 0:30</span>
+        <span class="pill">🙈 Zero Spoilers</span>
+        <span class="pill">⏱ Bingo 30s Timer</span>
       </div>
 
-      <div class="redirect-helper">
-        <span>Make sure this exact Redirect URI is in your Spotify Dashboard:</span>
-        <code id="redirect-uri-display"></code>
-        <button id="copy-redirect-btn" class="btn btn-secondary btn-small" type="button">
-          Copy Redirect URI
-        </button>
-      </div>
-
-      <button id="connect-btn" class="btn btn-primary" type="button">
+      <button id="connect-btn" class="btn btn-primary connect-btn-full" type="button">
         Connect Spotify
       </button>
+
+      <!-- Hidden automatically once DEFAULT_PKCE_CLIENT_ID is set (toggleable via footer Settings) -->
+      <div id="setup-panel" class="setup-panel hidden">
+        <div class="input-group">
+          <label for="pkce-client-id">Spotify Client ID (one-time setup)</label>
+          <input
+            id="pkce-client-id"
+            type="text"
+            placeholder="Paste your Spotify App Client ID"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="redirect-helper">
+          <span>Spotify Dashboard Redirect URI:</span>
+          <code id="redirect-uri-display"></code>
+          <button id="copy-redirect-btn" class="btn btn-secondary btn-small" type="button">
+            Copy Redirect URI
+          </button>
+        </div>
+      </div>
     </section>
 
     <!-- Scanner View -->
@@ -598,8 +656,11 @@
     </section>
 
     <footer>
-      <span id="footer-status">Spotify PKCE • Screen Awake</span>
-      <button id="logout-btn" class="btn btn-ghost hidden" type="button">Disconnect</button>
+      <span id="footer-status">Frogster Music Party Game</span>
+      <div>
+        <button id="settings-btn" class="btn btn-ghost" type="button">Settings</button>
+        <button id="logout-btn" class="btn btn-ghost hidden" type="button">Disconnect</button>
+      </div>
     </footer>
   </div>
 
@@ -622,6 +683,8 @@
       const retryBtn = document.getElementById("retry-btn");
       const connectBtn = document.getElementById("connect-btn");
       const pkceClientInput = document.getElementById("pkce-client-id");
+      const setupPanel = document.getElementById("setup-panel");
+      const settingsBtn = document.getElementById("settings-btn");
       const redirectUriDisplay = document.getElementById("redirect-uri-display");
       const copyRedirectBtn = document.getElementById("copy-redirect-btn");
       const cameraRetryBtn = document.getElementById("camera-retry-btn");
@@ -775,6 +838,7 @@
         scannerView.classList.toggle("hidden", name !== "scanner");
         playerView.classList.toggle("hidden", name !== "player");
         logoutBtn.classList.toggle("hidden", name === "auth");
+        settingsBtn.classList.toggle("hidden", name !== "auth");
 
         if (name === "scanner") {
           stopBingoTimer();
@@ -841,7 +905,8 @@
       async function startLogin() {
         const clientId = getClientId();
         if (!clientId) {
-          showAlert("Client ID Needed", "Paste your Spotify App Client ID above to sign in.", { isError: true });
+          setupPanel.classList.remove("hidden");
+          showAlert("One-Time Setup", "Paste your Spotify App Client ID below to connect.", { isError: false });
           return;
         }
         localStorage.setItem("frogster_pkce_client_id", clientId);
@@ -1120,6 +1185,10 @@
         startLogin();
       });
 
+      settingsBtn.addEventListener("click", () => {
+        setupPanel.classList.toggle("hidden");
+      });
+
       copyRedirectBtn.addEventListener("click", async () => {
         try {
           await navigator.clipboard.writeText(getRedirectUri());
@@ -1168,7 +1237,13 @@
         redirectUriDisplay.textContent = getRedirectUri();
 
         const savedClientId = localStorage.getItem("frogster_pkce_client_id") || DEFAULT_PKCE_CLIENT_ID;
-        if (savedClientId) pkceClientInput.value = savedClientId;
+        if (savedClientId) {
+          pkceClientInput.value = savedClientId;
+          setupPanel.classList.add("hidden");
+        } else {
+          // Keep homepage super clean by default; tapping Connect or Settings opens setup if needed
+          setupPanel.classList.add("hidden");
+        }
 
         await handleCallbackIfPresent();
         const tok = getStoredToken();
