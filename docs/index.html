@@ -2,23 +2,35 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b0f14" />
-  <title>Frogster Scanner</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d120e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" type="image/png" href="frog_icon.png" />
+  <title>Frogster</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     :root {
-      --bg: #0b0f14;
-      --surface: #141b24;
-      --surface-2: #1c2633;
-      --border: #283546;
-      --text: #f0f6fc;
-      --muted: #8b9bb0;
-      --accent: #3ddc84;
-      --accent-glow: rgba(61, 220, 132, 0.22);
-      --warn: #f59e0b;
-      --danger: #f87171;
-      --radius: 20px;
+      --bg: #0d120e;
+      --bg-pond: #121a13;
+      --card: #161f17;
+      --card-raised: #1d291f;
+      --line: #273629;
+      --line-strong: #354a38;
+      --ink: #f2f5f0;
+      --ink-soft: #96a898;
+      --lime: #88f200;
+      --lime-deep: #62b800;
+      --lime-soft: rgba(136, 242, 0, 0.12);
+      --lime-glow: rgba(136, 242, 0, 0.22);
+      --amber: #f5b041;
+      --coral: #f26b5e;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * {
@@ -29,31 +41,36 @@
     html, body {
       margin: 0;
       padding: 0;
-      min-height: 100%;
-      background: radial-gradient(circle at top, #13211b 0%, var(--bg) 52%);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100dvh;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 90% 50% at 50% -10%, rgba(136, 242, 0, 0.09), transparent 70%),
+        radial-gradient(circle at 85% 95%, rgba(45, 92, 42, 0.14), transparent 55%);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       display: flex;
       flex-direction: column;
+      overscroll-behavior: none;
     }
 
-    .app {
+    .shell {
       width: 100%;
-      max-width: 460px;
+      max-width: 430px;
       margin: 0 auto;
-      padding: 16px 16px 28px;
+      padding: max(18px, env(safe-area-inset-top)) 18px max(22px, env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 18px;
       flex: 1;
     }
 
-    /* Header */
+    /* Top Bar */
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
+      padding: 2px 2px;
     }
 
     .brand {
@@ -62,290 +79,391 @@
       gap: 10px;
     }
 
-    .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #22c55e, #15803d);
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--card-raised);
+      border: 1px solid var(--line);
       display: grid;
       place-items: center;
-      font-size: 22px;
-      box-shadow: 0 6px 18px var(--accent-glow);
+      padding: 4px;
     }
 
-    .brand h1 {
-      margin: 0;
-      font-size: 1.25rem;
-      letter-spacing: 0.1em;
-      font-weight: 800;
+    .brand-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
     }
 
-    .brand small {
-      display: block;
-      color: var(--muted);
-      font-size: 0.72rem;
-      letter-spacing: 0.04em;
+    .brand-name {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      color: var(--ink);
     }
 
-    /* Bingo Mode Toggle Pill */
-    .bingo-toggle {
+    /* Bingo Switch */
+    .bingo-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 12px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--ink-soft);
+      padding: 7px 12px 7px 10px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-family: inherit;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.12s var(--ease-spring);
     }
 
-    .bingo-toggle[aria-pressed="true"] {
-      background: rgba(61, 220, 132, 0.16);
-      border-color: var(--accent);
-      color: var(--accent);
-      box-shadow: 0 0 16px var(--accent-glow);
+    .bingo-pill:active {
+      transform: scale(0.95);
     }
 
-    .toggle-dot {
-      width: 10px;
-      height: 10px;
+    .bingo-pill[aria-pressed="true"] {
+      background: var(--lime-soft);
+      border-color: rgba(136, 242, 0, 0.55);
+      color: var(--lime);
+    }
+
+    .switch-track {
+      width: 26px;
+      height: 15px;
+      border-radius: 999px;
+      background: var(--line-strong);
+      position: relative;
+      transition: background 0.2s ease;
+    }
+
+    .switch-thumb {
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
-      background: var(--muted);
-      transition: background 0.18s ease;
+      background: var(--ink-soft);
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.22s var(--ease-spring), background 0.2s ease;
     }
 
-    .bingo-toggle[aria-pressed="true"] .toggle-dot {
-      background: var(--accent);
-      box-shadow: 0 0 8px var(--accent);
+    .bingo-pill[aria-pressed="true"] .switch-track {
+      background: rgba(136, 242, 0, 0.35);
     }
 
-    /* Cards */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    .bingo-pill[aria-pressed="true"] .switch-thumb {
+      transform: translateX(11px);
+      background: var(--lime);
+    }
+
+    /* Views & Smooth Entrance */
+    .view {
+      animation: viewIn 0.32s var(--ease-spring) both;
+    }
+
+    @keyframes viewIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
     .hidden {
       display: none !important;
     }
 
-    /* Alert Banner */
-    .alert {
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      border-radius: 16px;
+    /* Alert Toast */
+    .notice {
+      background: rgba(245, 176, 65, 0.1);
+      border: 1px solid rgba(245, 176, 65, 0.38);
+      border-radius: var(--radius-md);
       padding: 14px 16px;
-      color: #fde68a;
-      font-size: 0.92rem;
+      color: #fae0b0;
+      font-size: 0.88rem;
       line-height: 1.45;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      animation: viewIn 0.24s var(--ease-spring) both;
     }
 
-    .alert.error {
-      background: rgba(248, 113, 113, 0.12);
-      border-color: rgba(248, 113, 113, 0.45);
-      color: #fecaca;
+    .notice.error {
+      background: rgba(242, 107, 94, 0.1);
+      border-color: rgba(242, 107, 94, 0.4);
+      color: #fbc7c2;
     }
 
-    .alert-title {
+    .notice-title {
+      font-family: "Space Grotesk", sans-serif;
       font-weight: 700;
-      font-size: 0.95rem;
-    }
-
-    /* Auth / Welcome Homepage View */
-    .auth-box {
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-      padding: 32px 22px 26px;
-    }
-
-    .hero-frog {
-      width: 78px;
-      height: 78px;
-      border-radius: 24px;
-      background: linear-gradient(135deg, #22c55e, #15803d);
-      display: grid;
-      place-items: center;
-      font-size: 42px;
-      box-shadow: 0 12px 32px var(--accent-glow);
-    }
-
-    .auth-box h2 {
-      margin: 2px 0 -4px;
-      font-size: 1.6rem;
-      font-weight: 800;
-      letter-spacing: 0.03em;
-    }
-
-    .auth-box p {
-      margin: 0;
-      color: var(--muted);
       font-size: 0.94rem;
-      line-height: 1.5;
-      max-width: 310px;
     }
 
-    .feature-pills {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      margin: 2px 0 4px;
-    }
-
-    .pill {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 0.76rem;
-      font-weight: 600;
-      padding: 6px 11px;
-      border-radius: 999px;
-    }
-
-    .connect-btn-full {
-      width: 100%;
-      padding: 18px;
-      font-size: 1.08rem;
-    }
-
-    .setup-panel {
-      width: 100%;
-      margin-top: 4px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .input-group {
-      text-align: left;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .input-group label {
-      font-size: 0.8rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .input-group input {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 0.95rem;
-      outline: none;
-    }
-
-    .input-group input:focus {
-      border-color: var(--accent);
-    }
-
-    .redirect-helper {
-      text-align: left;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 0.78rem;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .redirect-helper code {
-      color: var(--text);
-      word-break: break-all;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.76rem;
-    }
-
-    /* Buttons */
+    /* Tactile Buttons */
     .btn {
       appearance: none;
       border: none;
-      border-radius: 16px;
-      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      font-family: "Space Grotesk", sans-serif;
       font-size: 1.02rem;
       font-weight: 700;
+      letter-spacing: 0.01em;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+      gap: 9px;
+      transition: transform 0.12s var(--ease-spring), filter 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
       user-select: none;
     }
 
+    .btn svg {
+      width: 19px;
+      height: 19px;
+      flex-shrink: 0;
+    }
+
     .btn:active {
-      transform: scale(0.97);
+      transform: translateY(2px) scale(0.98);
     }
 
     .btn:disabled {
-      opacity: 0.5;
+      opacity: 0.48;
       cursor: not-allowed;
+      transform: none;
     }
 
-    .btn-primary {
-      background: var(--accent);
-      color: #062111;
-      box-shadow: 0 8px 24px var(--accent-glow);
+    .btn-lime {
+      background: var(--lime);
+      color: #0b1407;
+      box-shadow: 0 4px 0 var(--lime-deep), 0 12px 28px var(--lime-glow);
     }
 
-    .btn-secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
+    .btn-lime:active {
+      box-shadow: 0 1px 0 var(--lime-deep), 0 6px 14px var(--lime-glow);
     }
 
-    .btn-ghost {
-      background: transparent;
-      color: var(--muted);
-      padding: 10px 12px;
-      font-size: 0.85rem;
-      font-weight: 600;
+    .btn-surface {
+      background: var(--card-raised);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 3px 0 #0a0f0b;
+    }
+
+    .btn-surface:active {
+      box-shadow: 0 1px 0 #0a0f0b;
     }
 
     .btn-small {
       padding: 10px 14px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       border-radius: 12px;
+      box-shadow: none;
     }
 
-    /* Scanner View */
-    .scanner-wrap {
+    .btn-link {
+      background: transparent;
+      color: var(--ink-soft);
+      padding: 6px 8px;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .btn-link:hover {
+      color: var(--ink);
+    }
+
+    /* Homepage / Auth View */
+    .home-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 18px 6px 12px;
+      gap: 24px;
+    }
+
+    .pond-emblem {
+      position: relative;
+      width: 176px;
+      height: 176px;
+      display: grid;
+      place-items: center;
+    }
+
+    .ripple {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1.5px solid rgba(136, 242, 0, 0.22);
+      animation: pondRipple 4.4s ease-out infinite;
+    }
+
+    .ripple:nth-child(2) {
+      animation-delay: 2.2s;
+    }
+
+    @keyframes pondRipple {
+      0% { transform: scale(0.74); opacity: 0.65; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
+
+    .logo-disc {
+      position: relative;
+      width: 142px;
+      height: 142px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #1f2e21, #131b14);
+      border: 1.5px solid var(--line-strong);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      animation: gentleBob 3.8s ease-in-out infinite;
+    }
+
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .logo-disc img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+    }
+
+    .home-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .home-copy h1 {
+      margin: 0;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 2.25rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      line-height: 1.05;
+    }
+
+    .home-copy p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 0.98rem;
+      line-height: 1.45;
+    }
+
+    .home-actions {
+      width: 100%;
       display: flex;
       flex-direction: column;
       gap: 14px;
+      margin-top: 4px;
     }
 
-    .viewfinder-shell {
+    .btn-full {
+      width: 100%;
+    }
+
+    /* Discreet Setup Drawer */
+    .setup-drawer {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: viewIn 0.22s var(--ease-spring) both;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+
+    .field input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--lime);
+    }
+
+    .uri-box {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: var(--ink-soft);
+    }
+
+    .uri-box code {
+      color: var(--ink);
+      word-break: break-all;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.74rem;
+    }
+
+    /* Scanner View */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.38);
+    }
+
+    .scanner-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .camera-frame {
       position: relative;
       width: 100%;
       aspect-ratio: 1 / 1;
-      border-radius: 16px;
+      border-radius: 18px;
       overflow: hidden;
-      background: #06090d;
-      border: 2px solid var(--border);
+      background: #070a08;
+      border: 1.5px solid var(--line-strong);
     }
 
     #qr-reader {
@@ -364,316 +482,391 @@
       display: none !important;
     }
 
-    .reticle {
+    /* Minimal Corner Brackets */
+    .brackets {
       pointer-events: none;
       position: absolute;
-      inset: 18%;
-      border: 2px solid rgba(61, 220, 132, 0.75);
-      border-radius: 16px;
-      box-shadow: 0 0 0 9999px rgba(6, 9, 13, 0.35);
+      inset: 17%;
     }
 
-    .scanner-hint {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.9rem;
+    .brackets::before,
+    .brackets::after,
+    .brackets span::before,
+    .brackets span::after {
+      content: "";
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border-color: var(--lime);
+      border-style: solid;
+    }
+
+    .brackets::before { top: 0; left: 0; border-width: 3px 0 0 3px; border-top-left-radius: 10px; }
+    .brackets::after { top: 0; right: 0; border-width: 3px 3px 0 0; border-top-right-radius: 10px; }
+    .brackets span::before { bottom: 0; left: 0; border-width: 0 0 3px 3px; border-bottom-left-radius: 10px; }
+    .brackets span::after { bottom: 0; right: 0; border-width: 0 3px 3px 0; border-bottom-right-radius: 10px; }
+
+    .scan-caption {
       margin: 0;
+      text-align: center;
+      color: var(--ink-soft);
+      font-size: 0.9rem;
     }
 
-    /* Now Playing (Spoiler-Free) View */
-    .player-card {
+    /* Now Playing (Vinyl + Frog Center Label) */
+    .player-stage {
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 18px;
-      padding: 26px 20px;
+      gap: 20px;
+      padding: 26px 20px 22px;
     }
 
-    .eq-ring {
-      width: 112px;
-      height: 112px;
+    .vinyl-wrap {
+      position: relative;
+      width: 164px;
+      height: 164px;
+      display: grid;
+      place-items: center;
+    }
+
+    .vinyl {
+      width: 156px;
+      height: 156px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(61, 220, 132, 0.2), rgba(61, 220, 132, 0.04));
-      border: 2px solid rgba(61, 220, 132, 0.45);
+      background:
+        repeating-radial-gradient(
+          circle at center,
+          #141b15 0px,
+          #141b15 3px,
+          #1b251c 4px,
+          #141b15 5px
+        );
+      border: 2px solid var(--line-strong);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55), 0 0 0 6px rgba(136, 242, 0, 0.06);
+      display: grid;
+      place-items: center;
+      animation: vinylSpin 7.5s linear infinite;
+    }
+
+    .paused .vinyl {
+      animation-play-state: paused;
+      opacity: 0.72;
+    }
+
+    @keyframes vinylSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .vinyl-label {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: #101611;
+      border: 2px solid var(--lime);
+      display: grid;
+      place-items: center;
+      padding: 10px;
+      box-shadow: 0 0 18px var(--lime-glow);
+    }
+
+    .vinyl-label img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .now-copy {
       display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      box-shadow: 0 0 36px var(--accent-glow);
+      flex-direction: column;
+      gap: 4px;
     }
 
-    .eq-bar {
-      width: 7px;
-      height: 22px;
-      border-radius: 99px;
-      background: var(--accent);
-      animation: bounce 0.9s ease-in-out infinite;
-    }
-
-    .eq-bar:nth-child(2) { animation-delay: 0.15s; height: 38px; }
-    .eq-bar:nth-child(3) { animation-delay: 0.3s; height: 48px; }
-    .eq-bar:nth-child(4) { animation-delay: 0.45s; height: 32px; }
-    .eq-bar:nth-child(5) { animation-delay: 0.6s; height: 20px; }
-
-    .paused .eq-bar {
-      animation: none;
-      height: 12px;
-      opacity: 0.45;
-    }
-
-    @keyframes bounce {
-      0%, 100% { transform: scaleY(0.35); }
-      50% { transform: scaleY(1); }
-    }
-
-    .status-heading {
+    .now-title {
       margin: 0;
+      font-family: "Space Grotesk", sans-serif;
       font-size: 1.55rem;
-      font-weight: 800;
-      letter-spacing: 0.02em;
+      font-weight: 700;
     }
 
-    .status-sub {
-      margin: -10px 0 0;
-      color: var(--muted);
+    .now-sub {
+      margin: 0;
+      color: var(--ink-soft);
       font-size: 0.88rem;
     }
 
-    /* Bingo 30s Timer */
-    .bingo-timer {
+    /* Bingo Countdown */
+    .bingo-box {
       width: 100%;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 16px;
+      background: var(--bg-pond);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
       padding: 14px 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      transition: border-color 0.25s ease, background 0.25s ease;
     }
 
-    .bingo-timer.urgent {
-      border-color: var(--danger);
-      background: rgba(248, 113, 113, 0.1);
+    .bingo-box.urgent {
+      border-color: rgba(242, 107, 94, 0.65);
+      background: rgba(242, 107, 94, 0.08);
     }
 
-    .timer-row {
+    .bingo-top {
       display: flex;
-      align-items: center;
+      align-items: baseline;
       justify-content: space-between;
     }
 
-    .timer-label {
-      font-size: 0.8rem;
+    .bingo-label {
+      font-size: 0.76rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: var(--muted);
+      color: var(--ink-soft);
     }
 
-    .timer-value {
-      font-size: 1.75rem;
-      font-weight: 800;
+    .bingo-digits {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 1.8rem;
+      font-weight: 700;
       font-variant-numeric: tabular-nums;
-      color: var(--accent);
+      color: var(--lime);
     }
 
-    .bingo-timer.urgent .timer-value {
-      color: var(--danger);
+    .bingo-box.urgent .bingo-digits {
+      color: var(--coral);
     }
 
-    .timer-bar-bg {
+    .bar-track {
       width: 100%;
-      height: 8px;
-      border-radius: 99px;
+      height: 7px;
+      border-radius: 999px;
       background: var(--bg);
       overflow: hidden;
     }
 
-    .timer-bar-fill {
+    .bar-fill {
       height: 100%;
       width: 100%;
-      background: var(--accent);
-      transition: width 0.2s linear, background 0.2s ease;
+      background: var(--lime);
+      border-radius: 999px;
+      transition: width 0.25s linear, background 0.25s ease;
     }
 
-    .bingo-timer.urgent .timer-bar-fill {
-      background: var(--danger);
+    .bingo-box.urgent .bar-fill {
+      background: var(--coral);
     }
 
-    /* Controls Grid */
-    .controls-row {
+    /* Playback Controls */
+    .controls {
       width: 100%;
       display: grid;
       grid-template-columns: 1.35fr 1fr;
       gap: 12px;
     }
 
-    .controls-row .btn {
-      padding: 18px 14px;
-      font-size: 1.08rem;
+    .controls .btn {
+      padding: 17px 14px;
     }
 
-    .scan-next-btn {
+    .scan-next {
       width: 100%;
-      padding: 18px;
-      font-size: 1.1rem;
+      padding: 17px;
     }
 
+    /* Footer */
     footer {
       margin-top: auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      color: var(--muted);
+      color: var(--ink-soft);
       font-size: 0.78rem;
-      padding: 4px 2px;
+      padding: 6px 2px 0;
     }
   </style>
 </head>
 <body>
-  <div class="app">
+  <div class="shell">
     <header>
       <div class="brand">
-        <div class="brand-icon" aria-hidden="true">🐸</div>
-        <div>
-          <h1>FROGSTER</h1>
-          <small>Spoiler-Free Scanner</small>
+        <div class="brand-mark">
+          <img class="frog-logo" src="frog_icon.png" alt="Frogster" />
         </div>
+        <span class="brand-name">FROGSTER</span>
       </div>
 
-      <button id="bingo-toggle" class="bingo-toggle" aria-pressed="false" type="button">
-        <span class="toggle-dot"></span>
+      <button id="bingo-toggle" class="bingo-pill" aria-pressed="false" type="button">
+        <span class="switch-track"><span class="switch-thumb"></span></span>
         <span>Bingo 30s</span>
       </button>
     </header>
 
-    <!-- Global Alert Banner (e.g. NO_ACTIVE_DEVICE) -->
-    <div id="alert-box" class="alert hidden" role="alert">
-      <div id="alert-title" class="alert-title">Heads up</div>
+    <!-- Notice / Error Banner -->
+    <div id="alert-box" class="notice hidden" role="alert">
+      <div id="alert-title" class="notice-title">Heads up</div>
       <div id="alert-msg"></div>
       <div>
-        <button id="retry-btn" class="btn btn-primary btn-small hidden" type="button">
+        <button id="retry-btn" class="btn btn-lime btn-small hidden" type="button">
           Retry Last Card
         </button>
       </div>
     </div>
 
-    <!-- Clean Welcome Homepage -->
-    <section id="auth-view" class="card auth-box hidden">
-      <div class="hero-frog" aria-hidden="true">🐸</div>
-      <h2>Ready to Play?</h2>
-      <p>
-        Scan any Frogster card to play the track on your speaker — completely spoiler-free.
-      </p>
-
-      <div class="feature-pills" aria-hidden="true">
-        <span class="pill">🎵 Skips to 0:30</span>
-        <span class="pill">🙈 Zero Spoilers</span>
-        <span class="pill">⏱ Bingo 30s Timer</span>
-      </div>
-
-      <button id="connect-btn" class="btn btn-primary connect-btn-full" type="button">
-        Connect Spotify
-      </button>
-
-      <!-- Hidden automatically once DEFAULT_PKCE_CLIENT_ID is set (toggleable via footer Settings) -->
-      <div id="setup-panel" class="setup-panel hidden">
-        <div class="input-group">
-          <label for="pkce-client-id">Spotify Client ID (one-time setup)</label>
-          <input
-            id="pkce-client-id"
-            type="text"
-            placeholder="Paste your Spotify App Client ID"
-            autocomplete="off"
-          />
-        </div>
-
-        <div class="redirect-helper">
-          <span>Spotify Dashboard Redirect URI:</span>
-          <code id="redirect-uri-display"></code>
-          <button id="copy-redirect-btn" class="btn btn-secondary btn-small" type="button">
-            Copy Redirect URI
-          </button>
+    <!-- Clean Homepage View -->
+    <main id="auth-view" class="home-stage view hidden">
+      <div class="pond-emblem" aria-hidden="true">
+        <span class="ripple"></span>
+        <span class="ripple"></span>
+        <div class="logo-disc">
+          <img class="frog-logo" src="frog_icon.png" alt="" />
         </div>
       </div>
-    </section>
 
-    <!-- Scanner View -->
-    <section id="scanner-view" class="card scanner-wrap hidden">
-      <div class="viewfinder-shell">
+      <div class="home-copy">
+        <h1>FROGSTER</h1>
+        <p>Scan a card. Guess the year.<br />No titles, no artists, no spoilers.</p>
+      </div>
+
+      <div class="home-actions">
+        <button id="connect-btn" class="btn btn-lime btn-full" type="button">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm4.58 14.42a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.55-1.16a.75.75 0 1 1-.33-1.46c4.57-1.04 8.49-.6 11.66 1.34a.75.75 0 0 1 .25 1.03zm1.22-2.72a.94.94 0 0 1-1.29.31c-3.23-1.98-8.15-2.56-11.97-1.4a.94.94 0 0 1-.54-1.8c4.36-1.32 9.79-.68 13.49 1.6a.94.94 0 0 1 .31 1.29zm.11-2.84C14.04 8.56 7.64 8.35 3.94 9.47a1.12 1.12 0 1 1-.65-2.15c4.25-1.29 11.32-1.04 15.77 1.6a1.12 1.12 0 0 1-1.15 1.94z"/>
+          </svg>
+          <span>Connect Spotify</span>
+        </button>
+
+        <!-- Hidden unless opened via Settings or missing Client ID -->
+        <div id="setup-panel" class="setup-drawer hidden">
+          <div class="field">
+            <label for="pkce-client-id">Spotify Client ID</label>
+            <input
+              id="pkce-client-id"
+              type="text"
+              placeholder="Paste your Spotify App Client ID"
+              autocomplete="off"
+            />
+          </div>
+          <div class="uri-box">
+            <span>Redirect URI for Spotify Dashboard:</span>
+            <code id="redirect-uri-display"></code>
+            <button id="copy-redirect-btn" class="btn btn-surface btn-small" type="button">
+              Copy Redirect URI
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Camera QR Scanner View -->
+    <section id="scanner-view" class="panel scanner-stage view hidden">
+      <div class="camera-frame">
         <div id="qr-reader"></div>
-        <div class="reticle"></div>
+        <div class="brackets" aria-hidden="true"><span></span></div>
       </div>
-      <p class="scanner-hint" id="scanner-hint">
-        Point your camera at a Frogster card's QR code
+      <p class="scan-caption" id="scanner-hint">
+        Point at a Frogster card to play
       </p>
-      <button id="camera-retry-btn" class="btn btn-secondary btn-small hidden" type="button">
+      <button id="camera-retry-btn" class="btn btn-surface btn-small hidden" type="button">
         Enable Camera
       </button>
     </section>
 
     <!-- Spoiler-Free Now Playing View -->
-    <section id="player-view" class="card player-card hidden">
-      <div id="eq-ring" class="eq-ring" aria-hidden="true">
-        <span class="eq-bar"></span>
-        <span class="eq-bar"></span>
-        <span class="eq-bar"></span>
-        <span class="eq-bar"></span>
-        <span class="eq-bar"></span>
+    <section id="player-view" class="panel player-stage view hidden">
+      <div id="vinyl-wrap" class="vinyl-wrap">
+        <div class="vinyl">
+          <div class="vinyl-label">
+            <img class="frog-logo" src="frog_icon.png" alt="Frogster" />
+          </div>
+        </div>
       </div>
 
-      <h2 id="player-status" class="status-heading">Now Playing...</h2>
-      <p id="player-sub" class="status-sub">Zero spoilers — flip the card to reveal!</p>
+      <div class="now-copy">
+        <h2 id="player-status" class="now-title">Now Playing</h2>
+        <p id="player-sub" class="now-sub">Flip the card once everyone locks in</p>
+      </div>
 
-      <!-- Bingo 30s Countdown -->
-      <div id="bingo-timer" class="bingo-timer hidden">
-        <div class="timer-row">
-          <span class="timer-label" id="timer-label">Bingo Countdown</span>
-          <span class="timer-value" id="timer-value">30s</span>
+      <!-- Bingo 30s Timer -->
+      <div id="bingo-timer" class="bingo-box hidden">
+        <div class="bingo-top">
+          <span class="bingo-label" id="timer-label">Bingo Timer</span>
+          <span class="bingo-digits" id="timer-value">30s</span>
         </div>
-        <div class="timer-bar-bg">
-          <div id="timer-bar-fill" class="timer-bar-fill"></div>
+        <div class="bar-track">
+          <div id="timer-bar-fill" class="bar-fill"></div>
         </div>
-        <button id="timer-reset-btn" class="btn btn-secondary btn-small" type="button">
-          Restart 30s Timer
+        <button id="timer-reset-btn" class="btn btn-surface btn-small" type="button">
+          Restart 30s
         </button>
       </div>
 
       <!-- Tactile Playback Controls -->
-      <div class="controls-row">
-        <button id="play-pause-btn" class="btn btn-primary" type="button">
-          ⏸ Pause
-        </button>
-        <button id="skip-btn" class="btn btn-secondary" type="button">
-          +15s ⏩
+      <div class="controls">
+        <button id="play-pause-btn" class="btn btn-lime" type="button"></button>
+        <button id="skip-btn" class="btn btn-surface" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="5 4 15 12 5 20 5 4" fill="currentColor" stroke="none"></polygon>
+            <polygon points="13 4 23 12 13 20 13 4" fill="currentColor" stroke="none"></polygon>
+          </svg>
+          <span>+15s</span>
         </button>
       </div>
 
-      <button id="scan-next-btn" class="btn btn-secondary scan-next-btn" type="button">
-        📷 Scan Next Card
+      <button id="scan-next-btn" class="btn btn-surface scan-next" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 7V5a1 1 0 0 1 1-1h2"></path>
+          <path d="M17 4h2a1 1 0 0 1 1 1v2"></path>
+          <path d="M20 17v2a1 1 0 0 1-1 1h-2"></path>
+          <path d="M7 20H5a1 1 0 0 1-1-1v-2"></path>
+          <rect x="8" y="8" width="8" height="8" rx="1"></rect>
+        </svg>
+        <span>Scan Next Card</span>
       </button>
     </section>
 
     <footer>
-      <span id="footer-status">Frogster Music Party Game</span>
+      <span>Frogster</span>
       <div>
-        <button id="settings-btn" class="btn btn-ghost" type="button">Settings</button>
-        <button id="logout-btn" class="btn btn-ghost hidden" type="button">Disconnect</button>
+        <button id="settings-btn" class="btn btn-link" type="button">Settings</button>
+        <button id="logout-btn" class="btn btn-link hidden" type="button">Disconnect</button>
       </div>
     </footer>
   </div>
 
   <script>
     (() => {
-      // Optional: Paste your public Spotify App Client ID here so you never have to
-      // type it on your phone. (Safe in a public GitHub Pages repo — PKCE uses no secret!)
-      const DEFAULT_PKCE_CLIENT_ID = "efda9053b11442339bbfb5b0712543b1";
+      // Paste your public Spotify App Client ID here so the homepage connects in 1 tap:
+      const DEFAULT_PKCE_CLIENT_ID = "";
 
       const BINGO_SECONDS = 30;
       const PKCE_SCOPES = "user-read-playback-state user-modify-playback-state";
 
-      // DOM elements
+      // Clean SVG fallback if docs/frog_icon.png hasn't been copied yet
+      const FROG_FALLBACK_SVG =
+        "data:image/svg+xml;utf8," +
+        encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+            <path d="M35 28c-6-10-20-6-17 7 1 4 3 7 6 9-7 6-9 17-3 25 4 5 10 8 16 9l-5 12h8l4-10h12l4 10h8l-5-12c6-1 12-4 16-9 6-8 4-19-3-25 3-2 5-5 6-9 3-13-11-17-17-7-5-2-15-2-20 0z" fill="#88f200"/>
+            <circle cx="31" cy="27" r="7.5" fill="#ffffff"/>
+            <circle cx="69" cy="27" r="7.5" fill="#ffffff"/>
+          </svg>`
+        );
+
+      document.querySelectorAll("img.frog-logo").forEach((img) => {
+        img.addEventListener("error", () => {
+          if (img.src !== FROG_FALLBACK_SVG) img.src = FROG_FALLBACK_SVG;
+        });
+      });
+
+      const ICON_PAUSE = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4.5" height="16" rx="1.2"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.2"/></svg><span>Pause</span>`;
+      const ICON_PLAY = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 4.5v15l13-7.5-13-7.5z"/></svg><span>Play</span>`;
+
+      // DOM refs
       const authView = document.getElementById("auth-view");
       const scannerView = document.getElementById("scanner-view");
       const playerView = document.getElementById("player-view");
@@ -689,7 +882,7 @@
       const copyRedirectBtn = document.getElementById("copy-redirect-btn");
       const cameraRetryBtn = document.getElementById("camera-retry-btn");
       const scannerHint = document.getElementById("scanner-hint");
-      const eqRing = document.getElementById("eq-ring");
+      const vinylWrap = document.getElementById("vinyl-wrap");
       const playerStatus = document.getElementById("player-status");
       const playerSub = document.getElementById("player-sub");
       const playPauseBtn = document.getElementById("play-pause-btn");
@@ -703,47 +896,33 @@
       const timerResetBtn = document.getElementById("timer-reset-btn");
       const logoutBtn = document.getElementById("logout-btn");
 
-      // App state
+      // State
       let isPlaying = false;
       let lastScannedUri = null;
       let qrScanner = null;
       let scannerRunning = false;
       let scanLocked = false;
-      let wakeLock = null;
-
-      // Bingo timer state
       let bingoMode = localStorage.getItem("frogster_bingo_mode") === "1";
       let timerRemaining = BINGO_SECONDS;
       let timerInterval = null;
       let audioCtx = null;
 
-      // ---------------------------------------------------------------------
-      // Keep Phone Screen Awake During Game Night (Screen Wake Lock API)
-      // ---------------------------------------------------------------------
-
+      // Keep Screen Awake
       async function requestWakeLock() {
         if (!("wakeLock" in navigator)) return;
-        try {
-          wakeLock = await navigator.wakeLock.request("screen");
-        } catch {}
+        try { await navigator.wakeLock.request("screen"); } catch {}
       }
-
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "visible") requestWakeLock();
       });
 
-      // ---------------------------------------------------------------------
-      // Web Audio API Chime (Bingo Timer — Zero External Assets)
-      // ---------------------------------------------------------------------
-
+      // Web Audio Chime
       function ensureAudioCtx() {
         if (!audioCtx) {
           const Ctx = window.AudioContext || window.webkitAudioContext;
           if (Ctx) audioCtx = new Ctx();
         }
-        if (audioCtx && audioCtx.state === "suspended") {
-          audioCtx.resume().catch(() => {});
-        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
       }
 
       function playTone(freq, durationSec, startOffset = 0, gainVal = 0.22, type = "sine") {
@@ -763,13 +942,10 @@
         osc.stop(now + durationSec + 0.03);
       }
 
-      function playTickSound() {
-        playTone(660, 0.08, 0, 0.12, "triangle");
-      }
-
+      function playTickSound() { playTone(660, 0.08, 0, 0.12, "triangle"); }
       function playBingoChime() {
-        playTone(1046.5, 0.35, 0.0, 0.25, "sine");
-        playTone(1318.5, 0.35, 0.14, 0.25, "sine");
+        playTone(1046.5, 0.35, 0.0, 0.24, "sine");
+        playTone(1318.5, 0.35, 0.14, 0.24, "sine");
         playTone(1568.0, 0.65, 0.28, 0.28, "sine");
       }
 
@@ -785,10 +961,9 @@
 
       function renderTimerUI() {
         timerValueEl.textContent = `${timerRemaining}s`;
-        const pct = Math.max(0, (timerRemaining / BINGO_SECONDS) * 100);
-        timerBarFill.style.width = `${pct}%`;
+        timerBarFill.style.width = `${Math.max(0, (timerRemaining / BINGO_SECONDS) * 100)}%`;
         bingoTimerEl.classList.toggle("urgent", timerRemaining <= 5);
-        timerLabelEl.textContent = timerRemaining === 0 ? "Time's Up! Lock In!" : "Bingo Countdown";
+        timerLabelEl.textContent = timerRemaining === 0 ? "Time's Up!" : "Bingo Timer";
       }
 
       function stopBingoTimer() {
@@ -808,19 +983,15 @@
           if (!isPlaying) return;
           timerRemaining = Math.max(0, timerRemaining - 1);
           renderTimerUI();
-          if (timerRemaining > 0 && timerRemaining <= 3) {
-            playTickSound();
-          } else if (timerRemaining === 0) {
+          if (timerRemaining > 0 && timerRemaining <= 3) playTickSound();
+          else if (timerRemaining === 0) {
             stopBingoTimer();
             playBingoChime();
           }
         }, 1000);
       }
 
-      // ---------------------------------------------------------------------
-      // Alerts & View Switching
-      // ---------------------------------------------------------------------
-
+      // Alerts & Views
       function showAlert(title, message, { isError = false, showRetry = false } = {}) {
         alertTitle.textContent = title;
         alertMsg.textContent = message;
@@ -829,9 +1000,7 @@
         alertBox.classList.remove("hidden");
       }
 
-      function hideAlert() {
-        alertBox.classList.add("hidden");
-      }
+      function hideAlert() { alertBox.classList.add("hidden"); }
 
       function showView(name) {
         authView.classList.toggle("hidden", name !== "auth");
@@ -851,62 +1020,39 @@
 
       function setPlayingUI(playing) {
         isPlaying = playing;
-        eqRing.classList.toggle("paused", !playing);
-        playerStatus.textContent = playing ? "Now Playing..." : "Paused";
-        playPauseBtn.textContent = playing ? "⏸ Pause" : "▶ Play";
+        vinylWrap.classList.toggle("paused", !playing);
+        playerStatus.textContent = playing ? "Now Playing" : "Paused";
+        playPauseBtn.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
       }
 
-      // ---------------------------------------------------------------------
-      // Spotify OAuth2 PKCE (Pure Client-Side — No Backend Required)
-      // ---------------------------------------------------------------------
-
+      // Spotify OAuth2 PKCE
       function base64UrlEncode(bytes) {
         return btoa(String.fromCharCode(...new Uint8Array(bytes)))
-          .replace(/\+/g, "-")
-          .replace(/\//g, "_")
-          .replace(/=+$/, "");
+          .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
       }
-
       async function sha256(plain) {
         return crypto.subtle.digest("SHA-256", new TextEncoder().encode(plain));
       }
-
       function randomString(len = 64) {
         const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
         const arr = new Uint8Array(len);
         crypto.getRandomValues(arr);
         return Array.from(arr, (b) => chars[b % chars.length]).join("");
       }
-
-      function getRedirectUri() {
-        return window.location.origin + window.location.pathname;
-      }
-
+      function getRedirectUri() { return window.location.origin + window.location.pathname; }
       function getClientId() {
-        return (
-          pkceClientInput.value.trim() ||
-          localStorage.getItem("frogster_pkce_client_id") ||
-          DEFAULT_PKCE_CLIENT_ID
-        ).trim();
+        return (pkceClientInput.value.trim() || localStorage.getItem("frogster_pkce_client_id") || DEFAULT_PKCE_CLIENT_ID).trim();
       }
-
       function getStoredToken() {
-        try {
-          return JSON.parse(localStorage.getItem("frogster_pkce_token") || "null");
-        } catch {
-          return null;
-        }
+        try { return JSON.parse(localStorage.getItem("frogster_pkce_token") || "null"); } catch { return null; }
       }
-
-      function saveToken(tok) {
-        localStorage.setItem("frogster_pkce_token", JSON.stringify(tok));
-      }
+      function saveToken(tok) { localStorage.setItem("frogster_pkce_token", JSON.stringify(tok)); }
 
       async function startLogin() {
         const clientId = getClientId();
         if (!clientId) {
           setupPanel.classList.remove("hidden");
-          showAlert("One-Time Setup", "Paste your Spotify App Client ID below to connect.", { isError: false });
+          showAlert("One-Time Setup", "Paste your Spotify App Client ID below, then tap Connect Spotify.", { isError: false });
           return;
         }
         localStorage.setItem("frogster_pkce_client_id", clientId);
@@ -953,11 +1099,7 @@
         });
         window.history.replaceState({}, "", window.location.pathname);
         if (!resp.ok) {
-          showAlert(
-            "Login Failed",
-            "Could not complete Spotify login. Double-check that your exact Redirect URI is saved in Spotify Developer Dashboard.",
-            { isError: true }
-          );
+          showAlert("Login Failed", "Check that your Redirect URI is saved in Spotify Developer Dashboard.", { isError: true });
           return false;
         }
         const data = await resp.json();
@@ -971,15 +1113,11 @@
 
       async function getValidAccessToken() {
         const tok = getStoredToken();
-        if (!tok || !tok.access_token) {
-          throw { code: "NOT_AUTHENTICATED", message: "Please connect Spotify." };
-        }
+        if (!tok || !tok.access_token) throw { code: "NOT_AUTHENTICATED", message: "Please connect Spotify." };
         if (tok.expires_at > Date.now()) return tok.access_token;
 
         const clientId = getClientId();
-        if (!tok.refresh_token || !clientId) {
-          throw { code: "TOKEN_EXPIRED", message: "Spotify session expired. Please reconnect." };
-        }
+        if (!tok.refresh_token || !clientId) throw { code: "TOKEN_EXPIRED", message: "Session expired. Please reconnect." };
 
         const resp = await fetch("https://accounts.spotify.com/api/token", {
           method: "POST",
@@ -990,9 +1128,7 @@
             refresh_token: tok.refresh_token,
           }),
         });
-        if (!resp.ok) {
-          throw { code: "REFRESH_FAILED", message: "Session expired. Please reconnect." };
-        }
+        if (!resp.ok) throw { code: "REFRESH_FAILED", message: "Session expired. Please reconnect." };
         const data = await resp.json();
         const updated = {
           access_token: data.access_token,
@@ -1013,39 +1149,23 @@
             ...(options.headers || {}),
           },
         });
-        if (resp.status === 200 || resp.status === 202 || resp.status === 204) {
-          return resp;
-        }
-        let reason = "";
-        let msg = "";
-        try {
-          const j = await resp.json();
-          reason = j.error?.reason || "";
-          msg = j.error?.message || "";
-        } catch {}
+        if (resp.status === 200 || resp.status === 202 || resp.status === 204) return resp;
+        let reason = "", msg = "";
+        try { const j = await resp.json(); reason = j.error?.reason || ""; msg = j.error?.message || ""; } catch {}
         if (resp.status === 404 || reason === "NO_ACTIVE_DEVICE") {
           throw {
             code: "NO_ACTIVE_DEVICE",
-            message:
-              "No active Spotify device found. Open Spotify on your phone, speaker, or TV and tap Play then Pause once to wake it up.",
+            message: "No active Spotify device found. Open Spotify on your phone or speaker, tap Play then Pause once, and retry.",
           };
         }
         if (resp.status === 403 && reason === "PREMIUM_REQUIRED") {
-          throw {
-            code: "PREMIUM_REQUIRED",
-            message: "Spotify Premium is required for remote playback control.",
-          };
+          throw { code: "PREMIUM_REQUIRED", message: "Spotify Premium is required for remote playback control." };
         }
-        if (resp.status === 401) {
-          throw { code: "UNAUTHORIZED", message: "Spotify session expired. Please reconnect." };
-        }
+        if (resp.status === 401) throw { code: "UNAUTHORIZED", message: "Spotify session expired. Please reconnect." };
         throw { code: reason || "SPOTIFY_ERROR", message: msg || "Spotify playback request failed." };
       }
 
-      // ---------------------------------------------------------------------
-      // Spoiler-Free Playback Controls
-      // ---------------------------------------------------------------------
-
+      // Playback Actions
       async function playUri(uri) {
         hideAlert();
         lastScannedUri = uri;
@@ -1058,7 +1178,7 @@
           setPlayingUI(true);
           if (bingoMode) startBingoTimer(true);
         } catch (err) {
-          if (err.code === "NOT_AUTHENTICATED" || err.code === "UNAUTHORIZED" || err.code === "TOKEN_EXPIRED") {
+          if (["NOT_AUTHENTICATED", "UNAUTHORIZED", "TOKEN_EXPIRED"].includes(err.code)) {
             showView("auth");
             showAlert("Reconnect Spotify", err.message, { isError: true });
           } else if (err.code === "NO_ACTIVE_DEVICE") {
@@ -1094,20 +1214,14 @@
         skipBtn.disabled = true;
         try {
           const stateResp = await spotifyFetch("/me/player", { method: "GET" });
-          if (stateResp.status === 204) {
-            throw { code: "NO_ACTIVE_DEVICE", message: "No active Spotify playback found." };
-          }
+          if (stateResp.status === 204) throw { code: "NO_ACTIVE_DEVICE", message: "No active Spotify playback found." };
           const state = await stateResp.json();
           const currentMs = Number(state.progress_ms || 0);
           const durationMs = Number(state.item?.duration_ms || 0);
-          const targetMs = durationMs > 0
-            ? Math.min(currentMs + 15000, Math.max(0, durationMs - 1000))
-            : currentMs + 15000;
+          const targetMs = durationMs > 0 ? Math.min(currentMs + 15000, Math.max(0, durationMs - 1000)) : currentMs + 15000;
           await spotifyFetch(`/me/player/seek?position_ms=${targetMs}`, { method: "PUT" });
-          playerSub.textContent = "Jumped +15 seconds!";
-          setTimeout(() => {
-            playerSub.textContent = "Zero spoilers — flip the card to reveal!";
-          }, 1600);
+          playerSub.textContent = "Skipped ahead +15s";
+          setTimeout(() => { playerSub.textContent = "Flip the card once everyone locks in"; }, 1600);
         } catch (err) {
           showAlert("Skip Failed", err.message || "Could not seek forward.", { isError: true });
         } finally {
@@ -1115,20 +1229,14 @@
         }
       }
 
-      // ---------------------------------------------------------------------
-      // Camera QR Scanner (html5-qrcode)
-      // ---------------------------------------------------------------------
-
+      // Camera Scanner
       async function startCamera() {
         if (scannerRunning) return;
         scanLocked = false;
         cameraRetryBtn.classList.add("hidden");
-        scannerHint.textContent = "Point your camera at a Frogster card's QR code";
-
+        scannerHint.textContent = "Point at a Frogster card to play";
         try {
-          if (!qrScanner) {
-            qrScanner = new Html5Qrcode("qr-reader");
-          }
+          if (!qrScanner) qrScanner = new Html5Qrcode("qr-reader");
           await qrScanner.start(
             { facingMode: "environment" },
             { fps: 12, qrbox: { width: 220, height: 220 } },
@@ -1138,17 +1246,14 @@
           scannerRunning = true;
         } catch {
           scannerRunning = false;
-          scannerHint.textContent =
-            "Camera access is required (HTTPS only). Grant permission and tap Enable Camera.";
+          scannerHint.textContent = "Allow camera access to scan Frogster cards.";
           cameraRetryBtn.classList.remove("hidden");
         }
       }
 
       async function stopCamera() {
         if (!qrScanner || !scannerRunning) return;
-        try {
-          await qrScanner.stop();
-        } catch {}
+        try { await qrScanner.stop(); } catch {}
         scannerRunning = false;
       }
 
@@ -1156,38 +1261,27 @@
         if (scanLocked) return;
         const uri = (decodedText || "").trim();
         if (!uri.startsWith("spotify:track:")) {
-          scannerHint.textContent = "Not a Frogster card QR code — try another card.";
+          scannerHint.textContent = "Not a Frogster card — try another one.";
           return;
         }
         scanLocked = true;
         ensureAudioCtx();
-        if (navigator.vibrate) navigator.vibrate(60);
+        if (navigator.vibrate) navigator.vibrate(50);
         await stopCamera();
         await playUri(uri);
       }
 
-      // ---------------------------------------------------------------------
-      // Event Listeners
-      // ---------------------------------------------------------------------
-
+      // Events
       bingoToggle.addEventListener("click", () => {
         ensureAudioCtx();
         bingoMode = !bingoMode;
         localStorage.setItem("frogster_bingo_mode", bingoMode ? "1" : "0");
         updateBingoToggleUI();
-        if (bingoMode && !playerView.classList.contains("hidden")) {
-          startBingoTimer(true);
-        }
+        if (bingoMode && !playerView.classList.contains("hidden")) startBingoTimer(true);
       });
 
-      connectBtn.addEventListener("click", () => {
-        ensureAudioCtx();
-        startLogin();
-      });
-
-      settingsBtn.addEventListener("click", () => {
-        setupPanel.classList.toggle("hidden");
-      });
+      connectBtn.addEventListener("click", () => { ensureAudioCtx(); startLogin(); });
+      settingsBtn.addEventListener("click", () => { setupPanel.classList.toggle("hidden"); });
 
       copyRedirectBtn.addEventListener("click", async () => {
         try {
@@ -1197,29 +1291,12 @@
         } catch {}
       });
 
-      retryBtn.addEventListener("click", () => {
-        ensureAudioCtx();
-        if (lastScannedUri) playUri(lastScannedUri);
-      });
-
-      cameraRetryBtn.addEventListener("click", () => {
-        ensureAudioCtx();
-        startCamera();
-      });
-
+      retryBtn.addEventListener("click", () => { ensureAudioCtx(); if (lastScannedUri) playUri(lastScannedUri); });
+      cameraRetryBtn.addEventListener("click", () => { ensureAudioCtx(); startCamera(); });
       playPauseBtn.addEventListener("click", togglePlayPause);
       skipBtn.addEventListener("click", skipForward15s);
-
-      timerResetBtn.addEventListener("click", () => {
-        ensureAudioCtx();
-        startBingoTimer(true);
-      });
-
-      scanNextBtn.addEventListener("click", () => {
-        ensureAudioCtx();
-        hideAlert();
-        showView("scanner");
-      });
+      timerResetBtn.addEventListener("click", () => { ensureAudioCtx(); startBingoTimer(true); });
+      scanNextBtn.addEventListener("click", () => { ensureAudioCtx(); hideAlert(); showView("scanner"); });
 
       logoutBtn.addEventListener("click", async () => {
         stopBingoTimer();
@@ -1228,22 +1305,13 @@
         showView("auth");
       });
 
-      // ---------------------------------------------------------------------
-      // Bootstrap
-      // ---------------------------------------------------------------------
-
+      // Init
       async function init() {
         updateBingoToggleUI();
+        setPlayingUI(false);
         redirectUriDisplay.textContent = getRedirectUri();
-
         const savedClientId = localStorage.getItem("frogster_pkce_client_id") || DEFAULT_PKCE_CLIENT_ID;
-        if (savedClientId) {
-          pkceClientInput.value = savedClientId;
-          setupPanel.classList.add("hidden");
-        } else {
-          // Keep homepage super clean by default; tapping Connect or Settings opens setup if needed
-          setupPanel.classList.add("hidden");
-        }
+        if (savedClientId) pkceClientInput.value = savedClientId;
 
         await handleCallbackIfPresent();
         const tok = getStoredToken();
